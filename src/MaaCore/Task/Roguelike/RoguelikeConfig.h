@@ -110,6 +110,9 @@ public:
 
     static constexpr bool is_valid_mode(RoguelikeMode mode, std::string_view theme = RoguelikeTheme::Sami)
     {
+        if (mode == RoguelikeMode::PathfinderHunter) {
+            return theme == RoguelikeTheme::Mizuki;
+        }
         if (theme == RoguelikeTheme::BlackFlow) {
             return mode == RoguelikeMode::Exp || mode == RoguelikeMode::Investment ||
                    mode == RoguelikeMode::BlackFlowBabyAnimal || mode == RoguelikeMode::BlackFlowStartRun;
