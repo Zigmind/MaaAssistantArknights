@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iomanip>
 #include <sstream>
+#include <string_view>
 #include <utility>
 
 #include "Task/ProcessTask.h"
@@ -39,9 +40,11 @@ bool asst::PathfinderHunterTaskPlugin::verify(AsstMsg msg, const json::value& de
         m_pending_task = "refresh";
         return true;
     }
-    if (msg == AsstMsg::SubTaskCompleted && task.ends_with(SpecialShoppingTask) && m_shop_seen && !m_finished) {\n        m_pending_task = "target_clicked";
+    if (msg == AsstMsg::SubTaskCompleted && task.ends_with(SpecialShoppingTask) && m_shop_seen && !m_finished) {
+        m_pending_task = "target_clicked";
         return true;
-    }\n    if (msg == AsstMsg::SubTaskStart && task.ends_with(ShoppingTask) && m_shop_seen && !m_finished) {
+    }
+    if (msg == AsstMsg::SubTaskStart && task.ends_with(ShoppingTask) && m_shop_seen && !m_finished) {
         m_pending_task = "check";
         return true;
     }
