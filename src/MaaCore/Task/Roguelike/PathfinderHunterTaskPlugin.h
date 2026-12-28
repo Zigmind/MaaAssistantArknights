@@ -31,6 +31,7 @@ private:
     bool m_shop_seen = false;
     bool m_active = false;
     bool m_finished = false;
+    bool m_target_clicked = false;
     std::string m_run_directory_name;
     mutable std::string m_pending_task;
 };
