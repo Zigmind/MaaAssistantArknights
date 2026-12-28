@@ -402,7 +402,7 @@ public class AsstRoguelikeTask : AsstBaseTask
         }
 
         taskParams["use_nonfriend_support"] = UseSupportNonFriend;
-        taskParams["refresh_trader_with_dice"] = Theme == RoguelikeTheme.Mizuki && RefreshTraderWithDice;
+        taskParams["refresh_trader_with_dice"] = Theme == RoguelikeTheme.Mizuki && (RefreshTraderWithDice || Mode == RoguelikeMode.PathfinderHunter);
         if (!string.IsNullOrEmpty(StartWithSeed))
         {
             taskParams["start_with_seed"] = StartWithSeed;
