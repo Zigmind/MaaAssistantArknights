@@ -277,7 +277,7 @@ bool asst::RoguelikeTask::set_params(const json::value& params)
     // 通过 exceededNext 禁用投资系统，进入商店购买逻辑
     m_roguelike_task_ptr->set_times_limit(
         "StageTraderInvestSystem",
-        params.get("investment_enabled", true) ? INT_MAX : 0);
+        (params.get("investment_enabled", true) && mode != RoguelikeMode::PathfinderHunter) ? INT_MAX : 0);
     m_roguelike_task_ptr->set_times_limit(
         "StageTraderRefreshWithDice",
         (params.get("refresh_trader_with_dice", false) || mode == RoguelikeMode::PathfinderHunter) ? INT_MAX : 0);
