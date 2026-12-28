@@ -344,6 +344,11 @@ public enum RoguelikeMode
     Exploration = 7,
 
     /// <summary>
+    /// 10002 - Mizuki first-trader Pathfinder Fins hunting mode
+    /// </summary>
+    PathfinderHunter = 10002,
+
+    /// <summary>
     /// 20001 - 刷常乐节点，第一层进洞，找不到需要的节点就重开
     /// </summary>
     FindPlaytime = 20001,
