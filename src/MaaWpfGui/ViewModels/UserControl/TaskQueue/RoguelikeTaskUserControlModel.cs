@@ -134,6 +134,11 @@ public class RoguelikeTaskUserControlModel : TaskSettingsViewModel, RoguelikeTas
             ];
         }
 
+        if (RoguelikeTheme == Theme.Mizuki)
+        {
+            baseList.Add(new() { Display = "IS3 Pathfinder Hunter", Value = Mode.PathfinderHunter });
+        }
+
         switch (RoguelikeTheme)
         {
             case Theme.Sami:
