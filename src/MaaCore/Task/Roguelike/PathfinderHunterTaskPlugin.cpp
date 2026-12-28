@@ -188,7 +188,7 @@ bool asst::PathfinderHunterTaskPlugin::_run()
     }
     if (task == "check") {
         const auto& collections = m_config->status().collections;
-        const bool found = std::ranges::find(collections, TargetItem) != collections.end();
+        const bool found = m_target_clicked || std::ranges::find(collections, TargetItem) != collections.end();
         if (found) {
             return true; // The purchase confirmation callback will finish the run.
         }
