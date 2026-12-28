@@ -1,11 +1,13 @@
 #include "PathfinderHunterTaskPlugin.h"
 
+#include <algorithm>
 #include <chrono>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
+#include <utility>
 
 #include "Task/ProcessTask.h"
 #include "Utils/Logger.hpp"
@@ -14,7 +16,8 @@ namespace
 {
 constexpr std::string_view TargetItem = "指路鳞";
 constexpr std::string_view TraderEnterTask = "Roguelike@StageTraderEnter";
-constexpr std::string_view RefreshCompleteTask = "Roguelike@StageTraderSpecialShoppingAfterRefresh";
+constexpr std::string_view RefreshCompleteTask = "Roguelike@StageTraderRefreshWithDiceDoubleConfirm";
+constexpr std::string_view SpecialShoppingTask = "Roguelike@StageTraderSpecialShoppingAfterRefresh";
 constexpr std::string_view ShoppingTask = "Roguelike@TraderRandomShopping";
 constexpr std::string_view ShoppingConfirmTask = "Roguelike@TraderRandomShoppingConfirm";
 }
@@ -36,7 +39,7 @@ bool asst::PathfinderHunterTaskPlugin::verify(AsstMsg msg, const json::value& de
         m_pending_task = "refresh";
         return true;
     }
-    if (msg == AsstMsg::SubTaskStart && task.ends_with(ShoppingTask) && m_shop_seen && !m_finished) {
+    if (msg == AsstMsg::SubTaskCompleted && task.ends_with(SpecialShoppingTask) && m_shop_seen && !m_finished) {\n        m_pending_task = "target_clicked";\n        return true;\n    }\n    if (msg == AsstMsg::SubTaskStart && task.ends_with(ShoppingTask) && m_shop_seen && !m_finished) {
         m_pending_task = "check";
         return true;
     }
@@ -185,7 +188,7 @@ bool asst::PathfinderHunterTaskPlugin::_run()
     }
     if (task == "purchased") {
         const auto& collections = m_config->status().collections;
-        if (std::ranges::find(collections, TargetItem) != collections.end()) {
+        if (m_target_clicked || std::ranges::find(collections, TargetItem) != collections.end()) {
             finish_run("found", "target_found");
             m_task_ptr->set_enable(false);
         }
