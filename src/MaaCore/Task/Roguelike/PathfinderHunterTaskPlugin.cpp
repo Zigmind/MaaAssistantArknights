@@ -39,7 +39,9 @@ bool asst::PathfinderHunterTaskPlugin::verify(AsstMsg msg, const json::value& de
         m_pending_task = "refresh";
         return true;
     }
-    if (msg == AsstMsg::SubTaskCompleted && task.ends_with(SpecialShoppingTask) && m_shop_seen && !m_finished) {\n        m_pending_task = "target_clicked";\n        return true;\n    }\n    if (msg == AsstMsg::SubTaskStart && task.ends_with(ShoppingTask) && m_shop_seen && !m_finished) {
+    if (msg == AsstMsg::SubTaskCompleted && task.ends_with(SpecialShoppingTask) && m_shop_seen && !m_finished) {\n        m_pending_task = "target_clicked";
+        return true;
+    }\n    if (msg == AsstMsg::SubTaskStart && task.ends_with(ShoppingTask) && m_shop_seen && !m_finished) {
         m_pending_task = "check";
         return true;
     }
@@ -59,6 +61,7 @@ void asst::PathfinderHunterTaskPlugin::reset_in_run_variables()
     m_shop_seen = false;
     m_active = false;
     m_finished = false;
+    m_target_clicked = false;
     m_pending_task.clear();
     begin_run();
 }
@@ -173,6 +176,11 @@ bool asst::PathfinderHunterTaskPlugin::_run()
         std::ostringstream stage;
         stage << "refresh_" << std::setw(2) << std::setfill('0') << m_refresh_count;
         save_snapshot(stage.str());
+        return true;
+    }
+    if (task == "target_clicked") {
+        m_target_clicked = true;
+        save_snapshot("target_clicked");
         return true;
     }
     if (task == "check") {
