@@ -32,6 +32,7 @@ enum class RoguelikeMode
     Collectible = 4, // 4 - 刷开局，以获得热水壶或者演讲稿开局或只凹直升，不期而遇采用保守策略
     Squad = 6,       // 6 - 月度小队，尽可能稳定地打更多层数，不期而遇采用激进策略
     Exploration = 7, // 7 - 深入调查，尽可能稳定地打更多层数，不期而遇采用激进策略
+    PathfinderHunter = 10'002, // Mizuki 专用：只检查第一层商店的指路鳞
 
     // ------------------ 萨米主题专用模式 ------------------
     CLP_PDS = 5, // 5 - 刷隐藏坍缩范式,以增加坍缩值为最优先目标
@@ -109,6 +110,9 @@ public:
 
     static constexpr bool is_valid_mode(RoguelikeMode mode, std::string_view theme = RoguelikeTheme::Sami)
     {
+        if (mode == RoguelikeMode::PathfinderHunter) {
+            return theme == RoguelikeTheme::Mizuki;
+        }
         if (theme == RoguelikeTheme::BlackFlow) {
             return mode == RoguelikeMode::Exp || mode == RoguelikeMode::Investment ||
                    mode == RoguelikeMode::BlackFlowBabyAnimal || mode == RoguelikeMode::BlackFlowStartRun;

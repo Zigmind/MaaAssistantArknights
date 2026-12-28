@@ -20,6 +20,7 @@
 #include "Task/Roguelike/RoguelikeIterateMonthlySquadPlugin.h"
 #include "Task/Roguelike/RoguelikeLastRewardTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeLevelTaskPlugin.h"
+#include "Task/Roguelike/PathfinderHunterTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeRecruitTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeResetTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeSettlementTaskPlugin.h"
@@ -79,6 +80,7 @@ asst::RoguelikeTask::RoguelikeTask(const AsstCallback& callback, Assistant* inst
     const auto shopping_plugin =
         m_roguelike_task_ptr->register_plugin<RoguelikeShoppingTaskPlugin>(m_config_ptr, m_control_ptr);
     shopping_plugin->set_retry_times(0);
+    m_roguelike_task_ptr->register_plugin<PathfinderHunterTaskPlugin>(m_config_ptr, m_control_ptr);
 
     m_roguelike_task_ptr->register_plugin<RoguelikeBattleTaskPlugin>(m_config_ptr, m_control_ptr)
         ->set_retry_times(0)
@@ -275,10 +277,10 @@ bool asst::RoguelikeTask::set_params(const json::value& params)
     // 通过 exceededNext 禁用投资系统，进入商店购买逻辑
     m_roguelike_task_ptr->set_times_limit(
         "StageTraderInvestSystem",
-        params.get("investment_enabled", true) ? INT_MAX : 0);
+        (params.get("investment_enabled", true) && mode != RoguelikeMode::PathfinderHunter) ? INT_MAX : 0);
     m_roguelike_task_ptr->set_times_limit(
         "StageTraderRefreshWithDice",
-        params.get("refresh_trader_with_dice", false) ? INT_MAX : 0);
+        (params.get("refresh_trader_with_dice", false) || mode == RoguelikeMode::PathfinderHunter) ? INT_MAX : 0);
     // 月度小队不用构想刷新作战节点
     m_roguelike_task_ptr->set_times_limit(
         theme + "@Roguelike@StageRefresh",
