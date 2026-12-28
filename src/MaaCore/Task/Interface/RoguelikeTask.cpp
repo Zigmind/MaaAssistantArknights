@@ -20,6 +20,7 @@
 #include "Task/Roguelike/RoguelikeIterateMonthlySquadPlugin.h"
 #include "Task/Roguelike/RoguelikeLastRewardTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeLevelTaskPlugin.h"
+#include "Task/Roguelike/PathfinderHunterTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeRecruitTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeResetTaskPlugin.h"
 #include "Task/Roguelike/RoguelikeSettlementTaskPlugin.h"
