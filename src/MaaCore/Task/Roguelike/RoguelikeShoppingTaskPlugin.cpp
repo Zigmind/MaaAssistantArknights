@@ -189,6 +189,9 @@ bool asst::RoguelikeShoppingTaskPlugin::buy_once()
                                                  ? Task.get<OcrTaskInfo>("Sami@Roguelike@FoldartalGainOcr")->text
                                                  : std::vector<std::string>();
     for (const auto& goods : all_goods) {
+        if (m_config->get_mode() == RoguelikeMode::PathfinderHunter && goods.name != "指路鳞") {
+            continue;
+        }
         if (need_exit()) {
             return false;
         }
