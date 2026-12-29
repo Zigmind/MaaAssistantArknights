@@ -1606,7 +1606,7 @@
         "algorithm": "OcrDetect",
         "roi": [308, 25, 972, 442],
         "text": ["指路", "指路鳞"],
-        "next": ["Roguelike@TraderRandomShopping#next"]
+        "next": ["Roguelike@TraderRandomShopping"]
     },
     "Roguelike@StageVertical": {
         "Doc": "理论上只在左边屏幕出现",
