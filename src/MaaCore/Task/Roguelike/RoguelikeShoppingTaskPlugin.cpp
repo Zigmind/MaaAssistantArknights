@@ -63,6 +63,9 @@ void asst::RoguelikeShoppingTaskPlugin::reset_in_run_variables()
     m_pending_purchase.reset();
     m_first_shop_pending = true;
     m_first_shop_refresh_completed = false;
+    m_restart_requested = false;
+    m_target_found = false;
+    m_ocr_failed = false;
 }
 
 bool asst::RoguelikeShoppingTaskPlugin::_run()
