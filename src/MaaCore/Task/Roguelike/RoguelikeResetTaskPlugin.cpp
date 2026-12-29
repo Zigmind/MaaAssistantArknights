@@ -1,5 +1,6 @@
 #include "RoguelikeResetTaskPlugin.h"
 
+#include "Task/ProcessTask.h"
 #include "Utils/Logger.hpp"
 
 bool asst::RoguelikeResetTaskPlugin::verify(AsstMsg msg, const json::value& details) const
@@ -28,6 +29,13 @@ bool asst::RoguelikeResetTaskPlugin::verify(AsstMsg msg, const json::value& deta
 
 bool asst::RoguelikeResetTaskPlugin::_run()
 {
+    if (m_config->get_refresh_trader_with_dice()) {
+        if (auto* process_task = dynamic_cast<ProcessTask*>(m_task_ptr); process_task != nullptr) {
+            process_task->reset_times(m_config->get_theme() + "@Roguelike@StageTraderRefreshWithDice");
+            process_task->set_times_limit("StageTraderRefreshWithDice", 1);
+        }
+    }
+
     for (const auto& plugin : m_task_ptr->get_plugins()) {
         if (auto ptr = std::dynamic_pointer_cast<AbstractRoguelikeTaskPlugin>(plugin)) {
             ptr->reset_in_run_variables();

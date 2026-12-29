@@ -192,6 +192,8 @@ public:
 
     bool get_collectible_mode_shopping() const { return m_collectible_mode_shopping; }
 
+    bool get_refresh_trader_with_dice() const { return m_refresh_trader_with_dice; }
+
     // ------------------ 刷常乐节点模式 ------------------
     void set_find_playTime_target(int target) { m_find_playTime_target = target; }
 
@@ -217,6 +219,7 @@ private:
 
     // ------------------ 刷开局模式 ------------------
     bool m_collectible_mode_shopping = false; // 刷开局模式下进入商店时购物
+    bool m_refresh_trader_with_dice = false; // Mizuki：每局首个商店刷新后寻找指路鳞
 
     // ------------------ 黑流刷开局 ------------------
     std::vector<std::string> m_blackflow_start_animals;

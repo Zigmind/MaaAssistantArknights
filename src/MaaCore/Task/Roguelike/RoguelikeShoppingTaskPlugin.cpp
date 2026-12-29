@@ -21,6 +21,11 @@ bool asst::RoguelikeShoppingTaskPlugin::verify(AsstMsg msg, const json::value& d
     }
 
     const std::string task = details.get("details", "task", "");
+    if (m_config->get_refresh_trader_with_dice() && msg == AsstMsg::SubTaskCompleted &&
+        task.ends_with("Roguelike@StageTraderRefreshWithDiceDoubleConfirm")) {
+        m_first_shop_refresh_completed = true;
+        return false;
+    }
     const bool strategy_shopping = RoguelikeShopping.strategy_shopping_enabled(m_config->get_theme());
     if (strategy_shopping && m_pending_purchase && m_blackflow_session) {
         if (msg == AsstMsg::SubTaskCompleted && task.ends_with("Roguelike@TraderRandomShoppingConfirm")) {
@@ -36,6 +41,9 @@ bool asst::RoguelikeShoppingTaskPlugin::verify(AsstMsg msg, const json::value& d
     }
     if (msg != AsstMsg::SubTaskStart || !task.ends_with("Roguelike@TraderRandomShopping")) {
         return false;
+    }
+    if (m_config->get_refresh_trader_with_dice() && m_first_shop_pending) {
+        return true;
     }
     if (m_config->get_mode() == RoguelikeMode::Investment && !m_config->get_invest_with_more_score()) {
         return false;
@@ -53,11 +61,101 @@ void asst::RoguelikeShoppingTaskPlugin::reset_in_run_variables()
 {
     m_pending = PendingWork::None;
     m_pending_purchase.reset();
+    m_first_shop_pending = true;
+    m_first_shop_refresh_completed = false;
 }
 
 bool asst::RoguelikeShoppingTaskPlugin::_run()
 {
     LogTraceFunction;
+
+    if (m_config->get_refresh_trader_with_dice() && m_first_shop_pending) {
+        m_first_shop_pending = false;
+        save_img(utils::path("debug") / utils::path("screenshots"), false, false);
+
+        if (!m_first_shop_refresh_completed) {
+            Log.error(__FUNCTION__, "| first Mizuki shop was not successfully refreshed with a dice; stopping safely");
+            m_task_ptr->set_enable(false);
+            return true;
+        }
+
+        OCRer analyzer(ctrler()->get_image());
+        analyzer.set_task_info("RoguelikeTraderShoppingOcr");
+        if (!analyzer.analyze()) {
+            Log.error(__FUNCTION__, "| failed to recognize first Mizuki shop; stopping without restarting");
+            m_ocr_failed = true;
+            m_task_ptr->set_enable(false);
+            return true;
+        }
+
+        bool found_pathfinder_fins = false;
+        for (const auto& item : analyzer.get_result()) {
+            if (item.text.find("指路") != std::string::npos) {
+                found_pathfinder_fins = true;
+                break;
+            }
+        }
+
+        if (found_pathfinder_fins) {
+            Log.info(__FUNCTION__, "| Pathfinder Fins (#032) found; stopping automation");
+            m_target_found = true;
+            save_img(utils::path("debug") / utils::path("screenshots"), false, false);
+            m_task_ptr->set_enable(false);
+
+            auto info = basic_info_with_what("RoguelikePathfinderFinsFound");
+            info["details"] = json::object { { "artifact", "Pathfinder Fins" }, { "number", 32 } };
+            if (m_callback) {
+                m_callback(AsstMsg::SubTaskExtraInfo, info, m_inst);
+            }
+            return true;
+        }
+
+        Log.info(__FUNCTION__, "| Pathfinder Fins (#032) not found in refreshed first shop");
+        save_img(utils::path("debug") / utils::path("screenshots"), false, false);
+
+        if (m_restart_loop_active) {
+            m_restart_requested = true;
+            m_task_ptr->set_enable(false);
+            return true;
+        }
+
+        auto* root_task = dynamic_cast<ProcessTask*>(m_task_ptr);
+        if (root_task == nullptr) {
+            Log.error(__FUNCTION__, "| cannot restart: parent ProcessTask is unavailable");
+            m_task_ptr->set_enable(false);
+            return true;
+        }
+
+        const std::string theme = m_config->get_theme();
+        root_task->set_enable(true);
+        ProcessTask abandon(*root_task, { theme + "@Roguelike@ExitThenAbandon" });
+        ProcessTask begin(*root_task, { theme + "@Roguelike@Begin" });
+        root_task->set_enable(false);
+
+        m_restart_loop_active = true;
+        m_restart_requested = true;
+        while (m_restart_requested && !m_target_found && !m_ocr_failed) {
+            m_restart_requested = false;
+
+            abandon.set_enable(true);
+            abandon.set_tasks({ theme + "@Roguelike@ExitThenAbandon" });
+            abandon.reset_times(theme + "@Roguelike@ExitThenAbandon");
+            if (!abandon.run()) {
+                Log.error(__FUNCTION__, "| failed to abandon the unsuccessful run");
+                break;
+            }
+
+            begin.set_enable(true);
+            begin.set_tasks({ theme + "@Roguelike@Begin" });
+            begin.reset_times(theme + "@Roguelike@Begin");
+            if (!begin.run()) {
+                Log.error(__FUNCTION__, "| failed to start the next run");
+                break;
+            }
+        }
+        m_restart_loop_active = false;
+        return true;
+    }
 
     const bool strategy_shopping = RoguelikeShopping.strategy_shopping_enabled(m_config->get_theme());
     if (strategy_shopping) {

@@ -1602,7 +1602,7 @@
         "next": ["Roguelike@StageTraderInvestSystem", "Roguelike@TraderRandomShopping", "Roguelike@StageTraderLeave"]
     },
     "Roguelike@StageTraderSpecialShoppingAfterRefresh": {
-        "action": "ClickSelf",
+        "action": "DoNothing",
         "algorithm": "OcrDetect",
         "roi": [308, 25, 972, 442],
         "text": ["指路", "指路鳞"],

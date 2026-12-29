@@ -101,6 +101,11 @@ ProcessTask& ProcessTask::set_times_limit(std::string name, int limit, TimesLimi
     return *this;
 }
 
+void ProcessTask::reset_times(std::string_view name) noexcept
+{
+    m_exec_times.erase(std::string(name));
+}
+
 ProcessTask& ProcessTask::set_post_delay(std::string name, int delay)
 {
     m_post_delay[std::move(name)] = delay;

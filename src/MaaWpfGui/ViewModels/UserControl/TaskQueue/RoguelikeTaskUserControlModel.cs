@@ -1343,6 +1343,11 @@ public class RoguelikeTaskUserControlModel : TaskSettingsViewModel, RoguelikeTas
         var subTaskDetails = details?.Details;
         switch (details?.What ?? string.Empty)
         {
+            case "RoguelikePathfinderFinsFound":
+                System.Media.SystemSounds.Exclamation.Play();
+                Instances.TaskQueueViewModel.AddLog("Pathfinder Fins (#032) found. MaaAssistant stopped.", UiLogColor.Info);
+                break;
+
             case "RoguelikeInvestmentReachFull":
                 Instances.TaskQueueViewModel.AddLog(LocalizationHelper.GetString("Asst.Roguelike.InvestmentReachFull"), UiLogColor.Info);
                 AchievementTrackerHelper.Instance.SetProgress(AchievementIds.RoguelikeGoldMax, 999);
