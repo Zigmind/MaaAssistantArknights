@@ -21,9 +21,11 @@ bool asst::RoguelikeShoppingTaskPlugin::verify(AsstMsg msg, const json::value& d
     }
 
     const std::string task = details.get("details", "task", "");
-    if (msg == AsstMsg::SubTaskCompleted && m_config->get_theme() == RoguelikeTheme::Mizuki &&
+    if (msg == AsstMsg::SubTaskStart && m_config->get_theme() == RoguelikeTheme::Mizuki &&
         m_config->get_mode() == RoguelikeMode::Investment &&
-        task.ends_with("Roguelike@StageTraderRefreshWithDiceDoubleConfirm")) {
+        task.ends_with("Roguelike@StageTraderSpecialShoppingAfterRefresh")) {
+        // The dice-result overlay has been dismissed by the time this shop task starts.
+        // Capture the refreshed shop before the task can select an item or investment begins.
         m_save_mizuki_shop_screenshot = true;
         return true;
     }
@@ -73,7 +75,7 @@ bool asst::RoguelikeShoppingTaskPlugin::_run()
             Log.error(__FUNCTION__, "Failed to save Mizuki shop screenshot after dice refresh");
         }
         else {
-            Log.info(__FUNCTION__, "Saved Mizuki shop screenshot after dice refresh to", screenshot_dir);
+            Log.info(__FUNCTION__, "Saved Mizuki shop screenshot after dice result closed to", screenshot_dir);
         }
         return true;
     }
