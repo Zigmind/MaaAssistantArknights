@@ -24,9 +24,11 @@ bool asst::RoguelikeShoppingTaskPlugin::verify(AsstMsg msg, const json::value& d
     const std::string task = details.get("details", "task", "");
     if (msg == AsstMsg::SubTaskStart && m_config->get_theme() == RoguelikeTheme::Mizuki &&
         m_config->get_mode() == RoguelikeMode::Investment &&
-        task.ends_with("Roguelike@StageTraderSpecialShoppingAfterRefresh")) {
-        // The dice-result overlay has been dismissed by the time this shop task starts.
-        // Capture the refreshed shop before the task can select an item or investment begins.
+        (task.ends_with("Roguelike@StageTraderSpecialShoppingAfterRefresh") ||
+         task.ends_with("Roguelike@StageTraderInvestSystem"))) {
+        // The special-shopping OCR task is only triggered when its target item is present.
+        // Otherwise, the investment-system task is the first action after the dice-result overlay closes.
+        // Capture at either entry point, before the task clicks anything.
         m_save_mizuki_shop_screenshot = true;
         return true;
     }
