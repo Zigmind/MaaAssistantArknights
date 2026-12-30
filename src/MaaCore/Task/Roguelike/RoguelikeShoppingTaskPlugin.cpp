@@ -21,6 +21,12 @@ bool asst::RoguelikeShoppingTaskPlugin::verify(AsstMsg msg, const json::value& d
     }
 
     const std::string task = details.get("details", "task", "");
+    if (msg == AsstMsg::SubTaskCompleted && m_config->get_theme() == RoguelikeTheme::Mizuki &&
+        m_config->get_mode() == RoguelikeMode::Investment &&
+        task.ends_with("Roguelike@StageTraderRefreshWithDiceDoubleConfirm")) {
+        m_save_mizuki_shop_screenshot = true;
+        return true;
+    }
     const bool strategy_shopping = RoguelikeShopping.strategy_shopping_enabled(m_config->get_theme());
     if (strategy_shopping && m_pending_purchase && m_blackflow_session) {
         if (msg == AsstMsg::SubTaskCompleted && task.ends_with("Roguelike@TraderRandomShoppingConfirm")) {
@@ -53,11 +59,24 @@ void asst::RoguelikeShoppingTaskPlugin::reset_in_run_variables()
 {
     m_pending = PendingWork::None;
     m_pending_purchase.reset();
+    m_save_mizuki_shop_screenshot = false;
 }
 
 bool asst::RoguelikeShoppingTaskPlugin::_run()
 {
     LogTraceFunction;
+
+    if (m_save_mizuki_shop_screenshot) {
+        m_save_mizuki_shop_screenshot = false;
+        const auto screenshot_dir = utils::path("debug") / utils::path("screenshots");
+        if (!save_img(screenshot_dir, false, false)) {
+            Log.error(__FUNCTION__, "Failed to save Mizuki shop screenshot after dice refresh");
+        }
+        else {
+            Log.info(__FUNCTION__, "Saved Mizuki shop screenshot after dice refresh to", screenshot_dir);
+        }
+        return true;
+    }
 
     const bool strategy_shopping = RoguelikeShopping.strategy_shopping_enabled(m_config->get_theme());
     if (strategy_shopping) {

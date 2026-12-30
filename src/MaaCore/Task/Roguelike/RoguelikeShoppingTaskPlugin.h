@@ -47,5 +47,6 @@ private:
     std::shared_ptr<blackflow::BlackFlowSession> m_blackflow_session;
     std::optional<std::string> m_pending_purchase;
     mutable PendingWork m_pending = PendingWork::None;
+    mutable bool m_save_mizuki_shop_screenshot = false;
 };
 }
