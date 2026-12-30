@@ -9,6 +9,7 @@
 #include "Task/ProcessTask.h"
 #include "Task/Roguelike/BlackFlow/BlackFlowSession.h"
 #include "Utils/Logger.hpp"
+#include "Utils/WorkingDir.hpp"
 #include "Utils/StringMisc.hpp"
 #include "Vision/Matcher.h"
 #include "Vision/OCRer.h"
@@ -70,9 +71,15 @@ bool asst::RoguelikeShoppingTaskPlugin::_run()
 
     if (m_save_mizuki_shop_screenshot) {
         m_save_mizuki_shop_screenshot = false;
-        const auto screenshot_dir = utils::path("debug") / utils::path("screenshots");
+        const auto screenshot_dir = UserDir.get() / utils::path("debug") / utils::path("screenshots");
+        std::error_code ec;
+        std::filesystem::create_directories(screenshot_dir, ec);
+        if (ec) {
+            Log.error(__FUNCTION__, "Failed to create Mizuki shop screenshot directory", screenshot_dir, ec.message());
+            return true;
+        }
         if (!save_img(screenshot_dir, false, false)) {
-            Log.error(__FUNCTION__, "Failed to save Mizuki shop screenshot after dice refresh");
+            Log.error(__FUNCTION__, "Failed to save Mizuki shop screenshot after dice refresh to", screenshot_dir);
         }
         else {
             Log.info(__FUNCTION__, "Saved Mizuki shop screenshot after dice result closed to", screenshot_dir);
